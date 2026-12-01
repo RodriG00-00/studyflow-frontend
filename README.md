@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StudyFlow — frontend
 
-## Getting Started
+Interface web do StudyFlow, criada com Next.js App Router, React, TypeScript e Tailwind CSS.
 
-First, run the development server:
+## Requisitos
 
-```bash
+- Node.js 20.9 ou superior.
+- Projeto Supabase configurado (Auth e migrations do backend).
+- API StudyFlow em execução.
+
+## Instalação e execução
+
+```powershell
+Copy-Item .env.example .env.local
+# Preencha as variáveis do Supabase e da API em .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra `http://localhost:3000`. Verificações locais: `npm run typecheck`, `npm run lint` e `npm run build`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Variáveis
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variável | Descrição |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL do Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave pública (anon/publishable), nunca service role |
+| `NEXT_PUBLIC_API_URL` | URL base da API, sem `/api/v1` |
 
-## Learn More
+O frontend usa Supabase Auth para cadastro, login, logout e recuperação de senha. Dados de estudo são consultados exclusivamente pela API, com token Bearer da sessão.
 
-To learn more about Next.js, take a look at the following resources:
+## Páginas
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `/login`, `/cadastro`, `/recuperar-senha`, `/redefinir-senha`
+- `/dashboard`, `/dashboard/materias`, `/dashboard/tarefas`, `/dashboard/planos`
+- `/dashboard/cronograma`, `/dashboard/sessoes`, `/dashboard/desempenho`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Supabase Auth
 
-## Deploy on Vercel
+Em **Authentication → URL Configuration**, defina `Site URL` com o endereço frontend (local ou Vercel) e adicione como Redirect URLs:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `http://localhost:3000/auth/callback`
+- `http://localhost:3000/redefinir-senha`
+- O equivalente HTTPS do domínio de produção.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+O link de redefinição é emitido pelo `resetPasswordForEmail` oficial do Supabase; o envio só funciona após habilitar e configurar SMTP no projeto. Configure o template de recuperação em português e verifique seu domínio/remetente antes de produção.
+
+## Deploy na Vercel
+
+Importe este repositório separadamente e configure as três variáveis acima. Defina `NEXT_PUBLIC_API_URL` para a URL real do backend, publique e adicione o domínio Vercel nas URLs permitidas do Supabase e na variável `FRONTEND_URL` do backend.
