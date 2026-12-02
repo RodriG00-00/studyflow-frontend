@@ -28,7 +28,7 @@ export default function AuthCard({ title, subtitle, children }: { title: string;
         </aside>
         <section className="flex items-center justify-center px-6 py-9 sm:px-12 sm:py-12 lg:px-14">
           <div className="w-full max-w-[390px]">
-            <Link href="/login" className="mb-8 inline-flex items-center gap-2 text-xs font-medium text-[#8990a7] transition-colors hover:text-[#6558d5] lg:hidden"><span className="grid size-7 place-items-center rounded-lg bg-[#efedff] font-bold text-[#6558d5]">S</span> StudyFlow</Link>
+            <Link href="/login" className="mb-8 flex w-fit items-center gap-2 text-xs font-medium text-[#8990a7] transition-colors hover:text-[#6558d5] lg:hidden"><span className="grid size-7 place-items-center rounded-lg bg-[#efedff] font-bold text-[#6558d5]">S</span> StudyFlow</Link>
             <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-[#7870c9]">Seu espaço de aprendizado</span>
             <h1 className="mt-2 text-[28px] font-semibold tracking-[-.055em] text-[#20213b] sm:text-[32px]">{title}</h1>
             <p className="mb-7 mt-2 text-sm leading-6 text-[#777d91]">{subtitle}</p>

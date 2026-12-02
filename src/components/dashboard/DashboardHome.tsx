@@ -154,11 +154,11 @@ export default function DashboardHome() {
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={studyDays} margin={{ top: 8, right: 4, left: -20, bottom: 0 }}>
                   <defs><linearGradient id="studyFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7b70ef" stopOpacity={0.25} /><stop offset="95%" stopColor="#7b70ef" stopOpacity={0.015} /></linearGradient></defs>
-                  <CartesianGrid stroke="#ececf5" strokeDasharray="3 5" vertical={false} />
+                  <CartesianGrid stroke="#343a56" strokeDasharray="3 5" vertical={false} />
                   <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "#89938b", fontSize: 11 }} dy={9} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fill: "#89938b", fontSize: 10 }} />
-                  <Tooltip cursor={{ stroke: "#a39bf2", strokeDasharray: "4 4" }} contentStyle={{ border: "1px solid #e6e5f3", borderRadius: 13, boxShadow: "0 8px 24px rgba(50,45,115,.1)", fontSize: 12 }} formatter={(value) => [`${value} min`, "Estudo"]} />
-                  <Area type="monotone" dataKey="minutes" stroke="#7669e8" strokeWidth={2.5} fill="url(#studyFill)" activeDot={{ r: 5, fill: "#61dced", stroke: "white", strokeWidth: 3 }} />
+                  <Tooltip cursor={{ stroke: "#a39bf2", strokeDasharray: "4 4" }} contentStyle={{ backgroundColor: "#11182a", border: "1px solid rgba(192,201,239,.18)", color: "#f0f2ff", borderRadius: 13, boxShadow: "0 8px 24px rgba(0,0,0,.28)", fontSize: 12 }} formatter={(value) => [`${value} min`, "Estudo"]} />
+                  <Area type="monotone" dataKey="minutes" stroke="#9e94ff" strokeWidth={2.5} fill="url(#studyFill)" activeDot={{ r: 5, fill: "#61dced", stroke: "#11182a", strokeWidth: 3 }} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>

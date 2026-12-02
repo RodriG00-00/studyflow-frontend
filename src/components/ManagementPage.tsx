@@ -1,14 +1,21 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { BookOpen, NotebookPen, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
+import { getSubjectColorPalette } from "@/lib/subject-colors";
 
 type Field = { key: string; label: string; kind?: "text" | "number" | "date" | "time" | "datetime-local" | "color" | "select"; required?: boolean; options?: { value: string; label: string }[]; initial?: string; reference?: "subjects" | "study-plans" };
 type Config = { title: string; singular: string; endpoint: string; fields: Field[]; columns: { key: string; label: string }[]; filters?: Field[] };
 type Row = Record<string, unknown> & { id: string };
 type ReferenceOption = { value: string; label: string };
+type SubjectColorStyle = CSSProperties & {
+  "--subject-soft": string;
+  "--subject-border": string;
+  "--subject-glow": string;
+  "--subject-light": string;
+};
 
 const displayValues: Record<string, string> = {
   easy: "Fácil",
@@ -27,6 +34,7 @@ const weekDays = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Q
 
 function inputValue(field: Field, value: unknown) {
   if (value === null || value === undefined) return "";
+  if (field.kind === "color") return getSubjectColorPalette(value)?.color ?? "#4f46e5";
   if (field.kind === "datetime-local") {
     const date = new Date(String(value));
     const offset = date.getTimezoneOffset() * 60000;
@@ -37,10 +45,38 @@ function inputValue(field: Field, value: unknown) {
 
 function displayValue(key: string, value: unknown) {
   if (value === null || value === undefined || value === "") return "—";
+  if (key === "color") return "Cor definida";
   if (key === "day_of_week") return weekDays[Number(value)] ?? String(value);
   if (key === "studied_at") return new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(String(value)));
   if (key === "start_time" || key === "end_time") return String(value).slice(0, 5);
   return displayValues[String(value)] ?? String(value);
+}
+
+function SubjectColorChip({ value }: { value: unknown }) {
+  const palette = getSubjectColorPalette(value);
+  if (!palette) return <span className="subject-color-invalid" role="img" aria-label="Cor inválida">Sem cor</span>;
+
+  const style: SubjectColorStyle = {
+    "--subject-soft": palette.soft,
+    "--subject-border": palette.border,
+    "--subject-glow": palette.glow,
+    "--subject-light": palette.light,
+  };
+
+  return (
+    <span className="subject-color-chip" role="img" aria-label="Cor da matéria" title="Cor da matéria" style={style}>
+      <span className="subject-color-chip__swatch" />
+    </span>
+  );
+}
+
+function renderColumnValue(row: Row, column: Config["columns"][number]) {
+  if (column.key === "color") return <SubjectColorChip value={row.color} />;
+  const value = displayValue(column.key, row[column.key]);
+  if (column.key === "name" && row.color !== undefined) {
+    return <span className="inline-flex min-w-0 items-center gap-2"><SubjectColorChip value={row.color} /><span className="truncate">{value}</span></span>;
+  }
+  return value;
 }
 
 export default function ManagementPage({ config }: { config: Config }) {
@@ -192,10 +228,10 @@ export default function ManagementPage({ config }: { config: Config }) {
               {rows.map((row) => (
                 <article key={row.id} className="study-table-row p-4">
                   <div className="mb-3 flex items-start justify-between gap-3">
-                    <div className="min-w-0">{config.columns.slice(0, 2).map((column, index) => <p key={column.key} className={index === 0 ? "truncate text-sm font-semibold text-[#34483b]" : "mt-1 truncate text-xs text-[#849087]"}>{column.key === "color" ? <span className="inline-flex items-center gap-2"><span className="size-3 rounded-full border border-black/5" style={{ backgroundColor: String(row[column.key]) }} />{displayValue(column.key, row[column.key])}</span> : displayValue(column.key, row[column.key])}</p>)}</div>
+                    <div className="min-w-0">{config.columns.slice(0, 2).map((column, index) => <p key={column.key} className={index === 0 ? "truncate text-sm font-semibold text-[#34483b]" : "mt-1 truncate text-xs text-[#849087]"}>{renderColumnValue(row, column)}</p>)}</div>
                     <div className="flex shrink-0 gap-1"><button aria-label={`Editar ${config.singular}`} onClick={() => startEdit(row)} className="rounded-lg p-2 text-[#748078] hover:bg-[#edf3e9] hover:text-[#426e4e]"><Pencil size={16} /></button><button aria-label={`Excluir ${config.singular}`} onClick={() => void remove(row)} className="rounded-lg p-2 text-[#9b7771] hover:bg-[#fbede9] hover:text-[#ad5a4a]"><Trash2 size={16} /></button></div>
                   </div>
-                  <div className="flex flex-wrap gap-x-4 gap-y-2">{config.columns.slice(2).map((column) => <span key={column.key} className="text-[11px] text-[#7d8980]"><span className="font-medium text-[#9aa39c]">{column.label}: </span>{displayValue(column.key, row[column.key])}</span>)}</div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-2">{config.columns.slice(2).map((column) => <span key={column.key} className="inline-flex items-center gap-1 text-[11px] text-[#7d8980]"><span className="font-medium text-[#9aa39c]">{column.label}: </span>{renderColumnValue(row, column)}</span>)}</div>
                 </article>
               ))}
             </div>
@@ -203,7 +239,7 @@ export default function ManagementPage({ config }: { config: Config }) {
               <table className="w-full min-w-[640px] text-left text-sm">
                 <thead className="border-b border-[#edf0ea] bg-[#f8f9f6] text-[10px] uppercase tracking-[.12em] text-[#89938b]"><tr>{config.columns.map((column) => <th className="px-5 py-3.5 font-semibold" key={column.key}>{column.label}</th>)}<th className="px-5 py-3.5 text-right">Ações</th></tr></thead>
                 <tbody className="divide-y divide-[#edf0ea]">{rows.map((row) => <tr key={row.id} className="study-table-row">
-                  {config.columns.map((column) => <td className="max-w-[260px] truncate px-5 py-4 text-[#536258]" key={column.key}>{column.key === "color" ? <span className="flex items-center gap-2"><span className="size-4 rounded-full border border-black/5" style={{ backgroundColor: String(row[column.key]) }} />{displayValue(column.key, row[column.key])}</span> : displayValue(column.key, row[column.key])}</td>)}
+                  {config.columns.map((column) => <td className="max-w-[260px] truncate px-5 py-4 text-[#536258]" key={column.key}>{renderColumnValue(row, column)}</td>)}
                   <td className="px-5 py-3.5"><div className="flex justify-end gap-1"><button aria-label={`Editar ${config.singular}`} onClick={() => startEdit(row)} className="rounded-lg p-2 text-[#748078] transition-colors hover:bg-[#edf3e9] hover:text-[#426e4e]"><Pencil size={16} /></button><button aria-label={`Excluir ${config.singular}`} onClick={() => void remove(row)} className="rounded-lg p-2 text-[#9b7771] transition-colors hover:bg-[#fbede9] hover:text-[#ad5a4a]"><Trash2 size={16} /></button></div></td>
                 </tr>)}</tbody>
               </table>
