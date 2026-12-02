@@ -20,5 +20,5 @@ export default function AuthCallbackPage() {
     void confirm();
     return () => { active = false; };
   }, [router]);
-  return <main className="grid min-h-screen place-items-center p-6"><p role="status" className="text-center text-slate-600">{message}</p></main>;
+  return <main className="study-auth-bg grid min-h-screen place-items-center p-6"><section className="study-panel study-content w-full max-w-md p-9 text-center"><span className="study-glow mx-auto grid size-12 place-items-center rounded-2xl bg-[#1b4033] font-bold text-[#d7ed9b]">S</span><p role="status" className="mt-5 text-sm leading-6 text-[#68766d]">{message}</p></section></main>;
 }

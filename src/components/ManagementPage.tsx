@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { BookOpen, NotebookPen, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 
@@ -9,6 +9,21 @@ type Field = { key: string; label: string; kind?: "text" | "number" | "date" | "
 type Config = { title: string; singular: string; endpoint: string; fields: Field[]; columns: { key: string; label: string }[]; filters?: Field[] };
 type Row = Record<string, unknown> & { id: string };
 type ReferenceOption = { value: string; label: string };
+
+const displayValues: Record<string, string> = {
+  easy: "Fácil",
+  medium: "Média",
+  hard: "Difícil",
+  pending: "Pendente",
+  in_progress: "Em andamento",
+  completed: "Concluída",
+  low: "Baixa",
+  high: "Alta",
+  active: "Ativo",
+  archived: "Arquivado",
+};
+
+const weekDays = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
 
 function inputValue(field: Field, value: unknown) {
   if (value === null || value === undefined) return "";
@@ -18,6 +33,14 @@ function inputValue(field: Field, value: unknown) {
     return new Date(date.getTime() - offset).toISOString().slice(0, 16);
   }
   return String(value);
+}
+
+function displayValue(key: string, value: unknown) {
+  if (value === null || value === undefined || value === "") return "—";
+  if (key === "day_of_week") return weekDays[Number(value)] ?? String(value);
+  if (key === "studied_at") return new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(String(value)));
+  if (key === "start_time" || key === "end_time") return String(value).slice(0, 5);
+  return displayValues[String(value)] ?? String(value);
 }
 
 export default function ManagementPage({ config }: { config: Config }) {
@@ -103,13 +126,91 @@ export default function ManagementPage({ config }: { config: Config }) {
     catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível excluir."); }
   }
 
-  return <section className="mx-auto max-w-6xl">
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm font-medium text-indigo-600">Organização</p><h1 className="mt-1 text-3xl font-bold">{config.title}</h1></div><button onClick={startCreate} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"><Plus size={17} /> Adicionar {config.singular.toLowerCase()}</button></header>
-    <label className="mb-4 flex max-w-sm items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-slate-400"><Search size={17} /><input className="w-full bg-transparent text-sm text-slate-800 outline-none" placeholder={`Buscar ${config.title.toLowerCase()}...`} value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-    {config.filters && <div className="mb-4 flex flex-wrap gap-3">{config.filters.map((field) => <label key={field.key} className="text-sm text-slate-600">{field.label}<select value={filters[field.key] ?? ""} onChange={(event) => setFilters((current) => ({ ...current, [field.key]: event.target.value }))} className="ml-2 rounded-xl border border-slate-200 bg-white px-3 py-2"><option value="">Todos</option>{(field.reference ? references[field.reference] : field.options)?.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}</select></label>)}</div>}
-    {open && <form key={formKey} onSubmit={submit} className="mb-5 rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm"><h2 className="mb-4 font-bold">{editing ? `Editar ${config.singular.toLowerCase()}` : `Nova ${config.singular.toLowerCase()}`}</h2><div className="grid gap-4 sm:grid-cols-2">{config.fields.map((field) => <label key={field.key} className="block text-sm font-medium text-slate-700">{field.label}{field.reference || field.options ? <select required={field.required} name={field.key} defaultValue={inputValue(field, editing?.[field.key] ?? field.initial)} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5"><option value="">Selecione</option>{(field.reference ? references[field.reference] : field.options)?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select> : <input required={field.required} name={field.key} type={field.kind ?? "text"} min={field.kind === "number" ? "0" : undefined} step={field.kind === "number" ? "1" : undefined} defaultValue={inputValue(field, editing?.[field.key] ?? field.initial)} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5" />}</label>)}</div><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setOpen(false)} className="rounded-xl px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">Cancelar</button><button disabled={busy} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{busy ? "Salvando..." : "Salvar"}</button></div></form>}
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      {loading ? <div className="p-8 text-center text-sm text-slate-500">Carregando...</div> : rows.length === 0 ? <div className="p-10 text-center"><h2 className="font-semibold">Nenhum registro encontrado</h2><p className="mt-1 text-sm text-slate-500">Adicione seu primeiro item para começar a organizar seus estudos.</p></div> : <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr>{config.columns.map((column) => <th className="px-5 py-3 font-semibold" key={column.key}>{column.label}</th>)}<th className="px-5 py-3 text-right">Ações</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map((row) => <tr key={row.id} className="hover:bg-slate-50/60">{config.columns.map((column) => <td className="max-w-[260px] truncate px-5 py-4" key={column.key}>{column.key === "color" ? <span className="flex items-center gap-2"><span className="size-4 rounded-full border" style={{ backgroundColor: String(row[column.key]) }} />{String(row[column.key])}</span> : String(row[column.key] ?? "—")}</td>)}<td className="px-5 py-4"><div className="flex justify-end gap-2"><button aria-label={`Editar ${config.singular}`} onClick={() => startEdit(row)} className="rounded-lg p-2 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600"><Pencil size={16} /></button><button aria-label={`Excluir ${config.singular}`} onClick={() => void remove(row)} className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button></div></td></tr>)}</tbody></table></div>}
-    </div>
-  </section>;
+  return (
+    <section className="mx-auto max-w-[1240px]">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-7">
+        <div>
+          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.18em] text-[#819087]"><span className="size-1.5 rounded-full bg-[#86a77d]" /> Planeje com intenção</p>
+          <h2 className="mt-2 text-[27px] font-semibold tracking-[-.05em] text-[#20372b] sm:text-[32px]">{config.title}</h2>
+          <p className="mt-1 text-sm text-[#849087]">Pequenos passos, grandes aprendizados.</p>
+        </div>
+        <button onClick={startCreate} className="study-action inline-flex items-center gap-2 rounded-xl bg-[#2e6c55] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#245943]"><Plus size={17} /> Adicionar {config.singular.toLowerCase()}</button>
+      </header>
+
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <label className="flex min-w-[220px] flex-1 items-center gap-2 rounded-xl border border-[#e4e9e2] bg-white/80 px-3.5 py-2.5 text-[#89938b] shadow-[0_2px_8px_rgba(27,52,36,.025)] sm:max-w-sm">
+          <Search size={16} />
+          <input className="w-full bg-transparent text-sm text-[#34483b] outline-none placeholder:text-[#a0a9a1]" placeholder={`Buscar ${config.title.toLowerCase()}...`} value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>
+        {config.filters?.map((field) => (
+          <label key={field.key} className="flex items-center gap-2 text-xs font-medium text-[#78827b]">
+            {field.label}
+            <select value={filters[field.key] ?? ""} onChange={(event) => setFilters((current) => ({ ...current, [field.key]: event.target.value }))} className="rounded-xl border border-[#e4e9e2] bg-white px-3 py-2.5 text-xs text-[#526258] shadow-[0_2px_8px_rgba(27,52,36,.025)]">
+              <option value="">Todos</option>
+              {(field.reference ? references[field.reference] : field.options)?.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}
+            </select>
+          </label>
+        ))}
+      </div>
+
+      {open && (
+        <form key={formKey} onSubmit={submit} className="study-content study-panel mb-5 p-5 sm:p-6">
+          <div className="mb-5 flex items-start justify-between gap-4">
+            <div><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#819087]">{editing ? "Atualize os detalhes" : "Um novo começo"}</p><h3 className="mt-1 text-lg font-semibold tracking-[-.03em] text-[#20372b]">{editing ? `Editar ${config.singular.toLowerCase()}` : `Nova ${config.singular.toLowerCase()}`}</h3></div>
+            <span className="grid size-9 place-items-center rounded-xl bg-[#e8f0df] text-[#52785d]"><NotebookPen size={17} /></span>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {config.fields.map((field) => (
+              <label key={field.key} className="block text-xs font-semibold text-[#65736a]">{field.label}
+                {field.reference || field.options ? (
+                  <select required={field.required} name={field.key} defaultValue={inputValue(field, editing?.[field.key] ?? field.initial)} className="mt-1.5 w-full rounded-xl border border-[#e1e7df] bg-white px-3 py-2.5 text-sm font-normal text-[#34483b] transition focus:border-[#81a286] focus:outline-none focus:ring-4 focus:ring-[#e7f0e2]">
+                    <option value="">Selecione</option>{(field.reference ? references[field.reference] : field.options)?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                  </select>
+                ) : (
+                  <input required={field.required} name={field.key} type={field.kind ?? "text"} min={field.kind === "number" ? "0" : undefined} step={field.kind === "number" ? "1" : undefined} defaultValue={inputValue(field, editing?.[field.key] ?? field.initial)} className="mt-1.5 w-full rounded-xl border border-[#e1e7df] bg-white px-3 py-2.5 text-sm font-normal text-[#34483b] transition focus:border-[#81a286] focus:outline-none focus:ring-4 focus:ring-[#e7f0e2]" />
+                )}
+              </label>
+            ))}
+          </div>
+          <div className="mt-5 flex justify-end gap-2 border-t border-[#edf0ea] pt-4">
+            <button type="button" onClick={() => setOpen(false)} className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#748078] transition-colors hover:bg-[#f3f5f0]">Cancelar</button>
+            <button disabled={busy} className="study-action rounded-xl bg-[#2e6c55] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{busy ? "Salvando..." : "Salvar"}</button>
+          </div>
+        </form>
+      )}
+
+      <div className="study-panel overflow-hidden">
+        {loading ? (
+          <div className="space-y-3 p-5">{[1, 2, 3].map((item) => <div key={item} className="h-14 animate-pulse rounded-xl bg-[#f4f6f1]" />)}</div>
+        ) : rows.length === 0 ? (
+          <div className="grid min-h-[300px] place-items-center px-6 py-10 text-center">
+            <div><span className="mx-auto grid size-12 place-items-center rounded-2xl bg-[#e9f0e3] text-[#618269]"><BookOpen size={22} /></span><h3 className="mt-4 font-semibold text-[#34483b]">{search || Object.values(filters).some(Boolean) ? "Nenhum resultado por aqui" : "Seu espaço começa aqui"}</h3><p className="mx-auto mt-1.5 max-w-sm text-sm leading-6 text-[#89938b]">{search || Object.values(filters).some(Boolean) ? "Tente mudar a busca ou os filtros para encontrar o que procura." : `Adicione sua primeira ${config.singular.toLowerCase()} e comece a organizar seus estudos.`}</p>{!search && !Object.values(filters).some(Boolean) && <button onClick={startCreate} className="study-action mt-4 inline-flex items-center gap-2 rounded-xl bg-[#2e6c55] px-4 py-2.5 text-sm font-semibold text-white"><Plus size={16} /> Adicionar agora</button>}</div>
+          </div>
+        ) : (
+          <>
+            <div className="divide-y divide-[#edf0ea] sm:hidden">
+              {rows.map((row) => (
+                <article key={row.id} className="study-table-row p-4">
+                  <div className="mb-3 flex items-start justify-between gap-3">
+                    <div className="min-w-0">{config.columns.slice(0, 2).map((column, index) => <p key={column.key} className={index === 0 ? "truncate text-sm font-semibold text-[#34483b]" : "mt-1 truncate text-xs text-[#849087]"}>{column.key === "color" ? <span className="inline-flex items-center gap-2"><span className="size-3 rounded-full border border-black/5" style={{ backgroundColor: String(row[column.key]) }} />{displayValue(column.key, row[column.key])}</span> : displayValue(column.key, row[column.key])}</p>)}</div>
+                    <div className="flex shrink-0 gap-1"><button aria-label={`Editar ${config.singular}`} onClick={() => startEdit(row)} className="rounded-lg p-2 text-[#748078] hover:bg-[#edf3e9] hover:text-[#426e4e]"><Pencil size={16} /></button><button aria-label={`Excluir ${config.singular}`} onClick={() => void remove(row)} className="rounded-lg p-2 text-[#9b7771] hover:bg-[#fbede9] hover:text-[#ad5a4a]"><Trash2 size={16} /></button></div>
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-2">{config.columns.slice(2).map((column) => <span key={column.key} className="text-[11px] text-[#7d8980]"><span className="font-medium text-[#9aa39c]">{column.label}: </span>{displayValue(column.key, row[column.key])}</span>)}</div>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto sm:block">
+              <table className="w-full min-w-[640px] text-left text-sm">
+                <thead className="border-b border-[#edf0ea] bg-[#f8f9f6] text-[10px] uppercase tracking-[.12em] text-[#89938b]"><tr>{config.columns.map((column) => <th className="px-5 py-3.5 font-semibold" key={column.key}>{column.label}</th>)}<th className="px-5 py-3.5 text-right">Ações</th></tr></thead>
+                <tbody className="divide-y divide-[#edf0ea]">{rows.map((row) => <tr key={row.id} className="study-table-row">
+                  {config.columns.map((column) => <td className="max-w-[260px] truncate px-5 py-4 text-[#536258]" key={column.key}>{column.key === "color" ? <span className="flex items-center gap-2"><span className="size-4 rounded-full border border-black/5" style={{ backgroundColor: String(row[column.key]) }} />{displayValue(column.key, row[column.key])}</span> : displayValue(column.key, row[column.key])}</td>)}
+                  <td className="px-5 py-3.5"><div className="flex justify-end gap-1"><button aria-label={`Editar ${config.singular}`} onClick={() => startEdit(row)} className="rounded-lg p-2 text-[#748078] transition-colors hover:bg-[#edf3e9] hover:text-[#426e4e]"><Pencil size={16} /></button><button aria-label={`Excluir ${config.singular}`} onClick={() => void remove(row)} className="rounded-lg p-2 text-[#9b7771] transition-colors hover:bg-[#fbede9] hover:text-[#ad5a4a]"><Trash2 size={16} /></button></div></td>
+                </tr>)}</tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
 }

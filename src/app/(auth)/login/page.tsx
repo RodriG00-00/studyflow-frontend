@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { supabase } from "@/lib/supabase";
 import { credentialsSchema } from "@/lib/validations";
+import AuthCard from "@/components/auth/AuthCard";
 import { z } from "zod";
 
 export default function LoginPage() {
@@ -32,12 +33,4 @@ export default function LoginPage() {
     </form>
     <p className="mt-6 text-center text-sm text-slate-500">Ainda não tem uma conta? <Link href="/cadastro" className="font-semibold text-indigo-600">Criar conta</Link></p>
   </AuthCard>;
-}
-
-export function AuthCard({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
-  return <main className="flex min-h-screen items-center justify-center px-4 py-10"><section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10"><Link href="/" className="mb-9 inline-flex items-center gap-2 font-bold text-slate-900"><span className="grid size-9 place-items-center rounded-xl bg-indigo-600 text-lg text-white">S</span> StudyFlow</Link><h1 className="text-2xl font-bold">{title}</h1><p className="mb-7 mt-2 text-sm text-slate-500">{subtitle}</p>{children}</section></main>;
-}
-
-export function Field({ label, name, type = "text", required = false }: { label: string; name: string; type?: string; required?: boolean }) {
-  return <label className="block text-sm font-medium text-slate-700">{label}<input className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal focus:border-indigo-500 focus:outline-none" name={name} type={type} required={required} minLength={type === "password" ? 8 : undefined} /></label>;
 }

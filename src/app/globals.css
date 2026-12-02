@@ -2,20 +2,125 @@
 
 :root {
   color-scheme: light;
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --primary: #4f46e5;
+  --background: #f5f6f1;
+  --surface: #ffffff;
+  --foreground: #18251f;
+  --muted: #78827b;
+  --border: #e4e9e2;
+  --primary: #2e6c55;
+  --primary-deep: #1b4033;
+  --accent: #f2b27f;
+  --lime: #d7ed9b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: Arial, Helvetica, sans-serif;
+  --font-sans: "Inter", "Segoe UI", Arial, Helvetica, sans-serif;
 }
 
 * { box-sizing: border-box; }
-body { background: var(--background); color: var(--foreground); font-family: Arial, Helvetica, sans-serif; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background:
+    radial-gradient(ellipse at 86% 4%, rgb(222 233 210 / 32%), transparent 29rem),
+    var(--background);
+  color: var(--foreground);
+  font-family: "Inter", "Segoe UI", Arial, Helvetica, sans-serif;
+  font-feature-settings: "ss01" on;
+  text-rendering: optimizeLegibility;
+}
+
 button, a { -webkit-tap-highlight-color: transparent; }
-input, textarea, select { outline-color: #6366f1; }
+button { cursor: pointer; }
+input, textarea, select { outline-color: #6a9a78; }
+::selection { background: #d7ed9b; color: #1b4033; }
+
+.study-sidebar {
+  background:
+    radial-gradient(ellipse at 10% 0%, rgb(119 158 111 / 17%), transparent 22rem),
+    #192b24;
+  color: #f4f4e9;
+}
+
+.study-nav-link { position: relative; transition: background-color 180ms ease, color 180ms ease, transform 180ms ease; }
+.study-nav-link:hover { transform: translateX(2px); }
+.study-nav-link[aria-current="page"] { background: rgb(255 255 255 / 11%); color: #e0f0b2; }
+.study-nav-link[aria-current="page"]::before {
+  position: absolute;
+  inset: 9px auto 9px 0;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: #d7ed9b;
+  content: "";
+}
+
+.study-content { animation: study-enter 460ms cubic-bezier(.2,.7,.25,1) both; }
+.study-panel {
+  border: 1px solid rgb(222 228 219 / 88%);
+  border-radius: 22px;
+  background: rgb(255 255 255 / 88%);
+  box-shadow: 0 12px 32px rgb(31 56 41 / 4%);
+  transition: box-shadow 220ms ease, transform 220ms ease, border-color 220ms ease;
+}
+.study-panel:hover { border-color: #d5e0d1; box-shadow: 0 16px 38px rgb(31 56 41 / 8%); }
+.study-action { transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease; }
+.study-action:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(35 85 61 / 14%); }
+
+.study-auth-bg {
+  background:
+    radial-gradient(ellipse at 90% 8%, rgb(201 226 153 / 18%), transparent 24rem),
+    radial-gradient(ellipse at 5% 90%, rgb(224 165 118 / 15%), transparent 22rem),
+    #f5f6f1;
+}
+.study-auth-art {
+  background:
+    radial-gradient(circle at 75% 22%, rgb(215 237 155 / 20%) 0 1px, transparent 2px) 0 0 / 24px 24px,
+    radial-gradient(ellipse at 84% 17%, rgb(215 237 155 / 13%), transparent 22rem),
+    linear-gradient(145deg, #1d382d, #17241f 72%);
+}
+.study-auth-card { animation: study-enter 500ms cubic-bezier(.2,.7,.25,1) both; }
+.study-auth-card form > label,
+.study-auth-card form label { color: #536258; font-size: 12px; font-weight: 600; }
+.study-auth-card form input,
+.study-auth-card form select {
+  border-color: #e1e7df;
+  border-radius: 12px;
+  background-color: #fff;
+  color: #34483b;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.study-auth-card form input:focus,
+.study-auth-card form select:focus { border-color: #81a286; box-shadow: 0 0 0 4px #e7f0e2; outline: none; }
+.study-auth-card form button[type="submit"] {
+  border-radius: 12px;
+  background: #2e6c55;
+  box-shadow: 0 6px 14px rgb(46 108 85 / 15%);
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+.study-auth-card form button[type="submit"]:hover { background: #245943; box-shadow: 0 9px 20px rgb(46 108 85 / 21%); transform: translateY(-1px); }
+.study-auth-card a.text-indigo-600 { color: #52785d; }
+.study-auth-card a.text-indigo-600:hover { color: #2e6c55; }
+.study-orbit { animation: study-float 7s ease-in-out infinite; }
+.study-glow { animation: study-glow 4.5s ease-in-out infinite; }
+.study-table-row { transition: background-color 150ms ease; }
+.study-table-row:hover { background-color: #f7f9f5; }
+
+@keyframes study-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes study-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-9px) rotate(1deg); }
+}
+@keyframes study-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(215 237 155 / 0%); }
+  50% { box-shadow: 0 0 0 9px rgb(215 237 155 / 9%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

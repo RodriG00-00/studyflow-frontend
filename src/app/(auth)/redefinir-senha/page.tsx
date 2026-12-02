@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { AuthCard, Field } from "@/app/(auth)/login/page";
+import AuthCard, { Field } from "@/components/auth/AuthCard";
 import { supabase } from "@/lib/supabase";
 
 export default function ResetPasswordPage() {

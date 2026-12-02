@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { AuthCard } from "@/app/(auth)/login/page";
+import AuthCard from "@/components/auth/AuthCard";
 import { supabase } from "@/lib/supabase";
 import { signupSchema } from "@/lib/validations";
 
@@ -15,6 +15,7 @@ export default function SignupPage() {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<z.infer<typeof signupSchema>>({ resolver: zodResolver(signupSchema) });
   async function submit(values: z.infer<typeof signupSchema>) {
     setError(""); setMessage("");
+    console.log("Supabase disponível no navegador:", Boolean(supabase));
     if (!supabase) { setError("Configure as variáveis do Supabase antes de criar a conta."); return; }
     const { error: signupError } = await supabase.auth.signUp({
       email: values.email, password: values.password,

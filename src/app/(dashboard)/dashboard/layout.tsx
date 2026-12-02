@@ -3,6 +3,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Toaster } from "sonner";
+import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
 import { supabase } from "@/lib/supabase";
 
@@ -24,7 +25,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     return () => { active = false; subscription.unsubscribe(); };
   }, [router, pathname]);
 
-  if (!ready) return <div className="grid min-h-screen place-items-center text-sm text-slate-500">Carregando seu espaço...</div>;
-  if (!supabase) return <div className="grid min-h-screen place-items-center p-6 text-center"><div><p className="font-semibold">Configure o Supabase para acessar sua conta.</p><p className="mt-2 text-sm text-slate-500">Adicione as variáveis públicas no arquivo <code>.env.local</code>.</p><a className="mt-4 inline-block text-indigo-600" href="/login">Ir para o login</a></div></div>;
-  return <div className="min-h-screen lg:flex"><Sidebar /><main className="min-w-0 flex-1 p-4 sm:p-7 lg:p-9">{children}</main><Toaster richColors position="top-right" /></div>;
+  if (!ready) return <div className="grid min-h-screen place-items-center bg-[#f5f6f1] text-sm text-[#68766d]"><span className="study-glow grid size-12 place-items-center rounded-2xl bg-[#1b4033] text-[#d7ed9b]">S</span></div>;
+  if (!supabase) return <main className="study-auth-bg grid min-h-screen place-items-center p-6"><section className="study-panel w-full max-w-lg p-8 text-center sm:p-10"><div className="mx-auto grid size-12 place-items-center rounded-2xl bg-[#e8f0df] font-bold text-[#2e6c55]">S</div><h1 className="mt-5 text-2xl font-semibold tracking-tight text-[#20372b]">Seu espaço está quase pronto</h1><p className="mt-3 text-sm leading-6 text-[#78827b]">Configure as variáveis públicas do Supabase no arquivo <code className="rounded bg-[#f0f3ed] px-1.5 py-0.5 text-[#355b46]">frontend/.env.local</code> para acessar seu ambiente de estudos.</p><a className="study-action mt-6 inline-flex rounded-xl bg-[#2e6c55] px-5 py-3 text-sm font-semibold text-white" href="/login">Ir para o login</a></section></main>;
+  return <div className="min-h-screen lg:flex"><Sidebar /><main className="study-content min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-7 sm:pb-10 sm:pt-7 lg:px-10 lg:pb-12 lg:pt-8"><div className="mx-auto max-w-[1440px]"><Header />{children}</div></main><Toaster richColors position="top-right" /></div>;
 }
