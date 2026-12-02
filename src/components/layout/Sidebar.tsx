@@ -40,11 +40,11 @@ export default function Sidebar() {
   return (
     <aside className="study-sidebar z-20 flex w-full shrink-0 flex-col px-4 pb-3 pt-4 shadow-[0_8px_24px_rgba(20,40,29,.08)] lg:sticky lg:top-0 lg:h-screen lg:w-[264px] lg:px-5 lg:pb-5 lg:pt-7 lg:shadow-[8px_0_30px_rgba(20,40,29,.04)]">
       <Link href="/dashboard" className="mb-3 flex items-center gap-3 px-2 py-2 lg:mb-10">
-        <span className="grid size-10 place-items-center rounded-[14px] bg-[#d7ed9b] text-[#1b4033] shadow-[0_5px_18px_rgba(215,237,155,.16)]">
+        <span className="grid size-10 place-items-center rounded-[14px] bg-[#63e3f5] text-[#151a34] shadow-[0_5px_18px_rgba(98,226,245,.25)]">
           <BookOpen size={20} strokeWidth={2.2} />
         </span>
         <span>
-          <span className="block text-[17px] font-bold tracking-[-.04em] text-white">studyflow<span className="text-[#d7ed9b]">.</span></span>
+          <span className="block text-[17px] font-bold tracking-[-.04em] text-white">studyflow<span className="text-[#63e3f5]">.</span></span>
           <span className="block text-[10px] font-semibold uppercase tracking-[.19em] text-white/45">seu espaço de foco</span>
         </span>
       </Link>
@@ -74,8 +74,8 @@ export default function Sidebar() {
         className="group mt-5 hidden overflow-hidden rounded-2xl border border-white/10 bg-white/[.055] p-4 transition-colors hover:bg-white/[.09] lg:block"
       >
         <span className="mb-3 flex items-center justify-between">
-          <span className="grid size-8 place-items-center rounded-xl bg-[#d7ed9b]/15 text-[#d7ed9b]"><Sparkles size={16} /></span>
-          <ArrowUpRight size={15} className="text-white/35 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#d7ed9b]" />
+          <span className="grid size-8 place-items-center rounded-xl bg-[#8c7cff]/20 text-[#9b91ff]"><Sparkles size={16} /></span>
+          <ArrowUpRight size={15} className="text-white/35 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#63e3f5]" />
         </span>
         <span className="block text-sm font-semibold text-white">Hora de focar?</span>
         <span className="mt-1 block text-xs leading-5 text-white/50">Comece uma sessão e cuide do seu ritmo.</span>

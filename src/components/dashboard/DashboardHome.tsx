@@ -5,12 +5,12 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
+  BrainCircuit,
   CalendarDays,
   CheckCheck,
   CircleCheck,
   Clock3,
   Flame,
-  Leaf,
   NotebookPen,
   Plus,
   Sparkles,
@@ -90,39 +90,40 @@ export default function DashboardHome() {
     ? Math.min(100, Math.round(summary.weekly_minutes / summary.weekly_goal_minutes * 100))
     : 0;
   const stats = summary ? [
-    { label: "Tempo de foco", value: `${(summary.weekly_minutes / 60).toFixed(1)}h`, detail: "estudadas nesta semana", icon: Clock3, tone: "mint" },
-    { label: "Matérias", value: String(summary.subject_count), detail: "no seu espaço", icon: BookOpen, tone: "peach" },
-    { label: "Em aberto", value: String(summary.pending_tasks), detail: "tarefas para avançar", icon: NotebookPen, tone: "lavender" },
-    { label: "Concluídas", value: String(summary.completed_tasks), detail: "tarefas realizadas", icon: CheckCheck, tone: "yellow" },
+    { label: "Tempo de foco", value: `${(summary.weekly_minutes / 60).toFixed(1)}h`, detail: "estudadas nesta semana", icon: Clock3, tone: "cyan" },
+    { label: "Matérias", value: String(summary.subject_count), detail: "no seu espaço", icon: BookOpen, tone: "violet" },
+    { label: "Em aberto", value: String(summary.pending_tasks), detail: "tarefas para avançar", icon: NotebookPen, tone: "blue" },
+    { label: "Concluídas", value: String(summary.completed_tasks), detail: "tarefas realizadas", icon: CheckCheck, tone: "amber" },
   ] as const : [];
 
   return (
     <div className="mx-auto max-w-[1240px]">
-      <section className="relative mb-6 overflow-hidden rounded-[26px] bg-[#203b30] px-5 py-7 text-white shadow-[0_18px_44px_rgba(27,52,36,.13)] sm:px-8 sm:py-9 lg:px-10">
-        <div className="pointer-events-none absolute -right-10 -top-20 size-64 rounded-full border border-white/[.08] sm:right-12 sm:top-[-105px] sm:size-[370px]">
-          <span className="absolute inset-7 rounded-full border border-white/[.07]" />
-          <span className="study-glow absolute bottom-[18%] left-[12%] size-3 rounded-full bg-[#d7ed9b]" />
+      <section className="study-tech-grid relative mb-6 overflow-hidden rounded-[26px] bg-[linear-gradient(112deg,#111426_0%,#28234f_58%,#172c47_100%)] px-5 py-7 text-white shadow-[0_22px_60px_rgba(45,40,115,.2)] sm:px-8 sm:py-9 lg:px-10">
+        <div className="pointer-events-none absolute -right-10 -top-20 size-64 rounded-full border border-[#8b81ff]/20 sm:right-12 sm:top-[-105px] sm:size-[370px]">
+          <span className="absolute inset-7 rounded-full border border-[#60dff2]/15" />
+          <span className="study-glow absolute bottom-[18%] left-[12%] size-3 rounded-full bg-[#63e3f5]" />
         </div>
-        <div className="pointer-events-none absolute bottom-[-80px] right-[21%] size-48 rounded-full bg-[#d7ed9b]/[.07] blur-3xl" />
+        <div className="pointer-events-none absolute bottom-[-80px] right-[21%] size-48 rounded-full bg-[#6f64ef]/[.2] blur-3xl" />
+        <div className="study-tech-orbit pointer-events-none absolute right-[10%] top-[-33%] hidden size-[410px] rounded-full border border-dashed border-white/[.08] lg:block"><span className="absolute left-[13%] top-[25%] size-2 rounded-full bg-[#63e3f5] shadow-[0_0_16px_4px_rgba(99,227,245,.4)]" /></div>
         <div className="relative z-10 max-w-2xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.17em] text-[#d7ed9b]">
-            <Sparkles size={13} /> Um passo por vez
+          <span className="study-glass-pill inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.17em] text-[#8deeff]">
+            <Sparkles size={13} /> Seu espaço inteligente de estudos
           </span>
           <h2 className="mt-4 text-[26px] font-semibold leading-tight tracking-[-.05em] sm:text-[34px]">
-            {greeting}, {name.split(" ")[0]}.<br className="hidden sm:block" /> Seu próximo capítulo começa hoje.
+            {greeting}, {name.split(" ")[0]}.<br className="hidden sm:block" /> Transforme foco em progresso.
           </h2>
-          <p className="mt-3 max-w-lg text-sm leading-6 text-white/60">Um pouco de constância faz muita diferença. Organize seu dia e avance no seu próprio ritmo.</p>
+          <p className="mt-3 max-w-lg text-sm leading-6 text-white/65">Seu ambiente está pronto. Organize a próxima etapa e acompanhe sua evolução, sessão após sessão.</p>
           <div className="mt-6 flex flex-wrap gap-2.5">
-            <Link href="/dashboard/sessoes" className="study-action inline-flex items-center gap-2 rounded-xl bg-[#d7ed9b] px-4 py-2.5 text-sm font-semibold text-[#1b4033]">
-              <Flame size={16} /> Começar a estudar
+            <Link href="/dashboard/sessoes" className="study-action inline-flex items-center gap-2 rounded-xl bg-[#63e3f5] px-4 py-2.5 text-sm font-semibold text-[#151a34] shadow-[0_6px_25px_rgba(99,227,245,.2)]">
+              <Flame size={16} /> Iniciar sessão
             </Link>
-            <Link href="/dashboard/tarefas" className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[.06] px-4 py-2.5 text-sm font-medium text-white/85 transition-colors hover:bg-white/[.12]">
+            <Link href="/dashboard/tarefas" className="study-glass-pill inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white/90 transition-colors hover:bg-white/[.13]">
               Ver minhas tarefas <ArrowRight size={15} />
             </Link>
           </div>
         </div>
-        <div className="study-orbit pointer-events-none absolute bottom-6 right-14 hidden size-24 items-center justify-center rounded-[28px] border border-white/10 bg-white/[.055] text-[#d7ed9b] shadow-[0_20px_40px_rgba(0,0,0,.12)] lg:flex">
-          <Leaf size={32} strokeWidth={1.4} />
+        <div className="study-orbit pointer-events-none absolute bottom-7 right-[17%] hidden size-24 items-center justify-center rounded-[28px] border border-[#a9a0ff]/25 bg-[#8d81ff]/10 text-[#92edfb] shadow-[0_20px_45px_rgba(0,0,0,.2)] backdrop-blur-md lg:flex">
+          <BrainCircuit size={34} strokeWidth={1.35} />
         </div>
       </section>
 
@@ -135,7 +136,7 @@ export default function DashboardHome() {
           <article key={label} className="study-panel group p-5" style={{ animationDelay: `${index * 65}ms` }}>
             <div className="flex items-start justify-between gap-3">
               <div><p className="text-[11px] font-semibold uppercase tracking-[.12em] text-[#89938b]">{label}</p><p className="mt-3 text-[30px] font-semibold leading-none tracking-[-.055em] text-[#20372b]">{value}</p></div>
-              <span className={`grid size-10 place-items-center rounded-[14px] transition-transform group-hover:rotate-[-5deg] group-hover:scale-105 ${tone === "mint" ? "bg-[#e7f0df] text-[#477657]" : tone === "peach" ? "bg-[#fbede2] text-[#b8794e]" : tone === "lavender" ? "bg-[#ecebf5] text-[#77739d]" : "bg-[#f5f0d9] text-[#978343]"}`}><Icon size={18} strokeWidth={1.8} /></span>
+              <span className={`grid size-10 place-items-center rounded-[14px] transition-transform group-hover:rotate-[-5deg] group-hover:scale-105 ${tone === "cyan" ? "bg-[#e6f9fc] text-[#279bb2]" : tone === "violet" ? "bg-[#efedff] text-[#7065ed]" : tone === "blue" ? "bg-[#eaf0ff] text-[#5b73d4]" : "bg-[#fff2e4] text-[#c18a48]"}`}><Icon size={18} strokeWidth={1.8} /></span>
             </div>
             <p className="mt-2 text-xs text-[#8a948c]">{detail}</p>
           </article>
@@ -146,18 +147,18 @@ export default function DashboardHome() {
         <article className="study-panel min-h-[310px] p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div><p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#819087]">Seu ritmo</p><h3 className="mt-1 text-lg font-semibold tracking-[-.035em] text-[#20372b]">Tempo de estudo</h3><p className="mt-1 text-xs text-[#89938b]">Minutos registrados por dia</p></div>
-            <span className="rounded-full bg-[#eef4e9] px-3 py-1.5 text-[10px] font-semibold text-[#55765c]">Últimos dias com registro</span>
+            <span className="rounded-full border border-[#e7e5f7] bg-[#f7f6ff] px-3 py-1.5 text-[10px] font-semibold text-[#7167c5]">Últimos dias com registro</span>
           </div>
           {loading ? <div className="mt-7 h-[205px] animate-pulse rounded-2xl bg-[#f4f6f1]" /> : studyDays.length ? (
             <div className="mt-5 h-[205px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={studyDays} margin={{ top: 8, right: 4, left: -20, bottom: 0 }}>
-                  <defs><linearGradient id="studyFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#74a17a" stopOpacity={0.25} /><stop offset="95%" stopColor="#74a17a" stopOpacity={0.015} /></linearGradient></defs>
-                  <CartesianGrid stroke="#edf0ea" strokeDasharray="3 5" vertical={false} />
+                  <defs><linearGradient id="studyFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7b70ef" stopOpacity={0.25} /><stop offset="95%" stopColor="#7b70ef" stopOpacity={0.015} /></linearGradient></defs>
+                  <CartesianGrid stroke="#ececf5" strokeDasharray="3 5" vertical={false} />
                   <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "#89938b", fontSize: 11 }} dy={9} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fill: "#89938b", fontSize: 10 }} />
-                  <Tooltip cursor={{ stroke: "#9cb79c", strokeDasharray: "4 4" }} contentStyle={{ border: "1px solid #e4e9e2", borderRadius: 13, boxShadow: "0 8px 24px rgba(27,52,36,.08)", fontSize: 12 }} formatter={(value) => [`${value} min`, "Estudo"]} />
-                  <Area type="monotone" dataKey="minutes" stroke="#548366" strokeWidth={2.5} fill="url(#studyFill)" activeDot={{ r: 5, fill: "#2e6c55", stroke: "white", strokeWidth: 3 }} />
+                  <Tooltip cursor={{ stroke: "#a39bf2", strokeDasharray: "4 4" }} contentStyle={{ border: "1px solid #e6e5f3", borderRadius: 13, boxShadow: "0 8px 24px rgba(50,45,115,.1)", fontSize: 12 }} formatter={(value) => [`${value} min`, "Estudo"]} />
+                  <Area type="monotone" dataKey="minutes" stroke="#7669e8" strokeWidth={2.5} fill="url(#studyFill)" activeDot={{ r: 5, fill: "#61dced", stroke: "white", strokeWidth: 3 }} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -167,12 +168,12 @@ export default function DashboardHome() {
         <article className="study-panel relative overflow-hidden p-5 sm:p-6">
           <div className="flex items-start justify-between">
             <div><p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#819087]">Consistência</p><h3 className="mt-1 text-lg font-semibold tracking-[-.035em] text-[#20372b]">Meta da semana</h3></div>
-            <span className="grid size-9 place-items-center rounded-xl bg-[#f5f0d9] text-[#9b8742]"><Target size={17} /></span>
+            <span className="grid size-9 place-items-center rounded-xl bg-[#efedff] text-[#7065ed]"><Target size={17} /></span>
           </div>
           {summary && summary.weekly_goal_minutes > 0 ? (
             <>
               <div className="mt-7 flex items-end gap-2"><span className="text-[42px] font-semibold leading-none tracking-[-.06em] text-[#20372b]">{weeklyProgress}%</span><span className="pb-1 text-xs text-[#89938b]">da sua meta</span></div>
-              <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-[#edf1e8]"><div className="h-full rounded-full bg-[#78a17a] transition-[width] duration-700 ease-out" style={{ width: `${weeklyProgress}%` }} /></div>
+              <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-[#efedf8]"><div className="h-full rounded-full bg-[linear-gradient(90deg,#7669e8,#59d8ed)] transition-[width] duration-700 ease-out" style={{ width: `${weeklyProgress}%` }} /></div>
               <p className="mt-3 text-xs leading-5 text-[#78827b]"><strong className="font-semibold text-[#3d5945]">{summary.weekly_minutes} min</strong> estudados de {summary.weekly_goal_minutes} min planejados.</p>
             </>
           ) : (
